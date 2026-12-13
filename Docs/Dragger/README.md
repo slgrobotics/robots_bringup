@@ -18,7 +18,7 @@
   - [Battery monitoring package](#battery-monitoring-package)
 - [Installing additional navigation components](#installing-additional-navigation-components)
   - [Differential Drive Control setup](#differential-drive-control-setup)
-    - [Note: Arduino Mega 2560 should be on /dev/ttyACM0](#note-arduino-mega-2560-should-be-on-devttyacm0)
+  - [Clone and build](#clone-and-build)
   - [Environment variables setup](#environment-variables-setup)
   - [Build and deploy robot's components](#build-and-deploy-robots-components)
   - [Run the robot (on-board Raspberry 5 8GB)](#run-the-robot-on-board-raspberry-5-8gb)
@@ -101,7 +101,7 @@ More info - see "Useful Links" below.
 
 See https://github.com/slgrobotics/diffdrive_arduino (inspired by Articulated Robotics)
 
-#### Note: Arduino Mega 2560 should be on /dev/ttyACM0
+**Note:** Arduino Mega 2560 should be on `/dev/ttyACM0`
 
 Prerequisites:
 ```
@@ -110,7 +110,9 @@ sudo apt ros-${ROS_DISTRO}-range-sensor-broadcaster
 sudo apt install ros-${ROS_DISTRO}-xacro ros-${ROS_DISTRO}-twist-mux libi2c-dev
 sudo adduser ros dialout
 ```
-Now, to the business:
+
+### Clone and build
+
 ```
 mkdir -p ~/robot_ws/src
 cd ~/robot_ws/src
