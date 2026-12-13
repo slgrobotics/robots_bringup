@@ -244,17 +244,22 @@ So, on the Desktop machine:
 ```
 mkdir -p ~/robot_ws/src
 cd ~/robot_ws/src
-git clone https://github.com/slgrobotics/articubot_one.git # optionally: -b dev
-git clone https://github.com/slgrobotics/ros_battery_monitoring.git
-git clone https://github.com/slgrobotics/scan_to_range.git
-git clone https://github.com/slgrobotics/outdoors_loc_nav.git
-git clone https://github.com/slgrobotics/rviz_attitude_plugin.git     # Lyrical only
+wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts/clone_all.sh
+# while we are here, pull useful GitHub helpers:
+wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts/pull_all_repos.sh
+wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts/show_branches.sh
+
+# ! examine the scripts for your safety before running them !
+chmod +x *.sh
+./clone_all.sh
+
 cd ~/robot_ws
 
 sudo rosdep init    # do it once, if you haven't done it before
 rosdep update
 rosdep install --from-paths src --ignore-src --rosdistro=${ROS_DISTRO} -r -y --skip-keys ament_python
 
+cd ~/robot_ws
 colcon build
 ```
 The `colcon build` command will place all necessary files in the `~/robot_ws/install` directory, and all robots
@@ -264,6 +269,8 @@ If all goes well, we can now:
 1. Use a joystick to control the robots - simulated or physical.
 2. Run any robot in Gazebo with RViz to monitor the simulated robot.
 3. Run RViz alone to monitor a physical robot.
+
+**Tip**: use [helper scripts](https://github.com/slgrobotics/articubot_one/tree/lyrical/scripts/helpers)
 
 ## Bringing up robot simulation in Gazebo
 
