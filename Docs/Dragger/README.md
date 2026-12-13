@@ -121,7 +121,7 @@ wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts
 
 # ! examine the scripts for your safety before running them !
 chmod +x *.sh
-./clone_all.sh
+./clone_all_onboard.sh
 
 cd ~/robot_ws
 
