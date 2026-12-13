@@ -39,7 +39,7 @@ refer to [this section](https://github.com/slgrobotics/robots_bringup/blob/main/
 
 ## Raspberry Pi 5 ("dragger") Build and Run Instructions
 
-Dragger has _Ubuntu 24.04 Server (64 bit)_ and _ROS2 Jazzy Base_ installed - see https://github.com/slgrobotics/robots_bringup/tree/main/Docs/Ubuntu-RPi for instructions.
+Dragger has _Ubuntu 26.04 Server (64 bit)_ and _ROS2 Lyrical Base_ installed - see https://github.com/slgrobotics/robots_bringup/tree/main/Docs/Ubuntu-RPi for instructions.
 
 Dragger and Plucky both have two Arduino boards: one drives the Ultrasonic Parking Sensor - while the main Arduino Mega 2560 drives the wheels and combines all sensor data into a single serial stream for Raspberry Pi Dragger.
 
@@ -114,19 +114,30 @@ Now, to the business:
 ```
 mkdir -p ~/robot_ws/src
 cd ~/robot_ws/src
-git clone https://github.com/slgrobotics/diffdrive_arduino.git
-git clone https://github.com/joshnewans/serial.git
-git clone https://github.com/slgrobotics/articubot_one.git
-git clone https://github.com/slgrobotics/outdoors_loc_nav.git
+wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts/clone_all_onboard.sh
+# while we are here, pull useful GitHub helpers:
+wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts/pull_all_repos.sh
+wget https://raw.githubusercontent.com/slgrobotics/articubot_one/lyrical/scripts/show_branches.sh
+
+# ! examine the scripts for your safety before running them !
+chmod +x *.sh
+./clone_all.sh
+
+cd ~/robot_ws
+
+sudo rosdep init    # do it once, if you haven't done it before
+rosdep update
+rosdep install --from-paths src --ignore-src --rosdistro=${ROS_DISTRO} -r -y --skip-keys ament_python
+
+cd ~/robot_ws
+colcon build
 ```
+The `colcon build` command will place all necessary files in the `~/robot_ws/install` directory,
+and you robot will be ready to run.
+
 Dragger, Plucky and any other robot using the _[diffdive_arduino](https://github.com/slgrobotics/diffdrive_arduino)_ package need a _BatteryStateBroadcaster_ component.
 In my code it is configured to use all 9 available State interfaces, not only "voltage" available in the official distribution at this time.
 
-Please follow [this guide](https://github.com/slgrobotics/robots_bringup/blob/main/Docs/Sensors/BatteryStateBroadcaster.md) to install the modified version,
-until the [official distribution](https://github.com/ipa320/ros_battery_monitoring/pull/3) catches up with the latest changes and you can just install it using _apt_:
-```
-git clone https://github.com/slgrobotics/ros_battery_monitoring.git
-```
 ROS nodes produce a _robot description_ and need to know some basic parameters of the robot. Edit the following to match your values, for example:
 ```
 ~/robot_ws/src/articubot_one/robots/dragger/description/ros2_control.xacro
@@ -146,8 +157,7 @@ ROS nodes produce a _robot description_ and need to know some basic parameters o
 
 Make sure that the "tail" of your _~/.bashrc_ file looks like this:
 ```
-export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 export ROS_DOMAIN_ID=0
 ```
 
@@ -160,7 +170,7 @@ rosdep update
 rosdep install --from-paths src --ignore-src --rosdistro=${ROS_DISTRO} -r -y --skip-keys ament_python
 colcon build
 ```
-**Note:** For _rosdep_ see https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Rosdep.html
+**Note:** For _rosdep_ see https://docs.ros.org/en/lyrical/Tutorials/Intermediate/Rosdep.html
 
 ### Run the robot (on-board Raspberry 5 8GB)
 
@@ -174,7 +184,7 @@ The script looks like this:
 ```
 #!/bin/bash
 
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 
 cd /home/ros/robot_ws
 colcon build

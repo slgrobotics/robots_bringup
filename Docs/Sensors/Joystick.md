@@ -48,21 +48,10 @@ See "[Useful links](#useful-links)" below.
 ![twist_mux](https://github.com/user-attachments/assets/7007fc56-699a-475a-b5d8-a371beb6be31)
 
 To use the joystick, you first need to build my *articubot_one* codebase, which supports the **TwistStamped** type:
-```
-mkdir -p ~/robot_ws/src
-cd ~/robot_ws/src
-git clone https://github.com/slgrobotics/articubot_one.git
-git clone https://github.com/slgrobotics/ros_battery_monitoring.git
-cd ~/robot_ws
+- see https://github.com/slgrobotics/robots_bringup/tree/main/Docs/ROS-Jazzy#build-articubot_one-robot-codebase
 
-sudo rosdep init    # do it once, if you haven't done it before
-rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro=${ROS_DISTRO} -r -y --skip-keys ament_python
-
-colcon build
-```
-Take a look at ```~/robot_ws/src/articubot_one/launch/joystick.launch.py``` - if you don't run *twist_mux*, you may want to tweak *cmd_vel_joy* there for experiments (for example, make it "*cmd_vel*").
-Do ```cd ~/robot_ws; colcon build``` after all changes.
+Take a look at `~/robot_ws/src/articubot_one/launch/joystick.launch.py` - if you don't run *twist_mux*, you may want to tweak *cmd_vel_joy* there for experiments (for example, make it "*cmd_vel*").
+Do `cd ~/robot_ws; colcon build` after all changes.
 
 Now you can run the driver, or let your robot's desktop-side launch file do it at startup. 
 
@@ -74,7 +63,7 @@ ros2 launch articubot_one joystick.launch.py &
 **Note:**
 1. *joy_node* sends *cmd_vel* messages ONLY when enable_button is pressed.
 2. You MUST set the *enable_button* parameter to the desired value.
-3. Try ```ros2 param get /teleop_twist_joy_node enable_button``` to see the current value
+3. Try `ros2 param get /teleop_twist_joy_node enable_button` to see the current value
 4. See *~/robot_ws/src/articubot_one/config/joystick.yaml*
 
 ### Useful links
