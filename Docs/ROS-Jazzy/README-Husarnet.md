@@ -9,16 +9,15 @@ _"hus·​sar (ˌ)hə-ˈzär  -ˈsär : a member of any of various European mili
 - [Creating Husarnet account](#creating-husarnet-account)
 - [Installing Husarnet](#installing-husarnet)
 - [Configuring Cyclone DDS](#configuring-cyclone-dds)
-- [Note: I am using static IPv4 addresses and subnets](#note-i-am-using-static-ipv4-addresses-and-subnets)
 - [Useful Links](#useful-links)
 
 -------------
 
-Here we set up a virtual private network (VPN), specifically designed to overcome limitations of ROS2 DDS.
+Here we set up a virtual private network (VPN), specifically designed to overcome limitations of ROS2 DDS and WiFi.
 
-Any ROS2 DDS implementation (here we are interested in Cyclone DDS specifically):
+Default ROS2 DDS implementation, as some others:
 
-- floods the LAN with UDP packets
+- flood the LAN with UDP packets
 - cannot go across LAN subnets
 - cannot "go global" - over LTE, 5G or even wired Internet
 
@@ -67,6 +66,8 @@ Keep an eye on the list at the VPN Dashboard - https://app.husarnet.com too.
 
 ## Configuring Cyclone DDS
 
+> **Note:** this is optional. Husarnet works fine with default Lyrical DDS, and actually prefers [Zenoh](https://docs.ros.org/en/lyrical/Get-Started/Installation/RMW-Implementations/Non-DDS-Implementations/Working-with-Zenoh.html).
+
 If you haven't installed Cyclone DDS, do it now:
 ```
 sudo apt install ros-${ROS_DISTRO}-rmw-cyclonedds-cpp
@@ -111,47 +112,6 @@ After you source the _.bashrc_, whatever you launch (ROS2 related) will talk dir
 And, magically, it should talk the same way while your robot is across subnets, or connected to a phone hotspot WiFi or anything similar.
 
 **Note:** after a reboot, the "_husarnet status_" shows that everything is operational, but the machine is "_not joined_". ROS still works across the subnets, and it _seems_ that the joining operation is only needed for a larger scope (across the Internet, 5G and similar). There is no "_unjoin_" operation.
-
-## Note: I am using static IPv4 addresses and subnets
-
-Just in case...
-
-For example, consider two "chained" routers (_cable-modem ---> router167 ---> router168_) - each with their LANs. That makes two _subnets_.
-
-_Router168_ has its firewall disabled. Both have static routing tables defined to direct traffic to each other.
-
-And the robot's _/etc/netplan/50-cloud-init.yaml_ may look like this (I am open to suggestions):
-```
-network:
-    version: 2
-    ethernets:
-      eth0:
-        optional: true
-        dhcp6: true
-        dhcp4: true
-
-    wifis:
-      wlan0:
-        optional: true
-        access-points:
-          "mywifinet":   # robot is on router167's subnet
-              password: "xxxxxxxx"
-        dhcp6: true
-        dhcp4: false
-        addresses:
-          - 192.167.1.137/24  # this is its IPv4 static address
-        routes:
-          - to: 192.168.1.0/24  # to workstation on another subnet
-            via: 192.168.1.1
-          - to: default
-            via: 192.167.1.1
-        nameservers:
-          addresses:
-            - 192.167.1.1
-            - 192.168.1.1
-```
-
-Desktop/Workstation is residing on the _LAN168 subnet_, and the robot is on the _LAN167 subnet_; that's why the routing. So, as ROS doesn't go across subnets with its UDP discovery - I needed Husarnet to work across subnets.
 
 ## Useful Links:
 
